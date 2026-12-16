@@ -36,7 +36,7 @@ class TestInterleavingPscConsumerMessages {
     private final StringDeserializer valueDeserializer = new StringDeserializer();
 
     @BeforeEach
-    private void init() {
+    void init() {
     }
 
     @Test
