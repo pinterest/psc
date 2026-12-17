@@ -26,7 +26,7 @@ public class TestPscConsumerMessageListener extends TestPscConsumerBase {
 
     @SuppressWarnings("unchecked")
     @BeforeEach
-    private void init() throws Exception {
+    void init() throws Exception {
         when(creatorManager.getBackendCreators()).thenReturn(Collections.singletonMap("test", creator));
 
         PscConfiguration pscConfiguration = new PscConfiguration();

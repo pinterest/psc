@@ -1,5 +1,6 @@
 package com.pinterest.psc.common;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.pinterest.psc.exception.startup.ConfigurationException;
 import com.pinterest.psc.logging.PscLogger;
 
@@ -10,6 +11,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Map;
 import java.util.Properties;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
 public class PscUtils {
@@ -20,6 +22,8 @@ public class PscUtils {
 
     public static final String BACKEND_TYPE_KAFKA = "kafka";
     public static final String BACKEND_TYPE_MEMQ = "memq";
+
+    private static volatile boolean ec2HostDetected;
 
     public static <T> T instantiateFromClass(String fqdn, Class<T> targetClass) throws ConfigurationException {
         try {
@@ -32,7 +36,24 @@ public class PscUtils {
     }
 
     public static boolean isEc2Host() {
-        return doesEc2MetadataExist() || isSysVendorAws() || isAwsOsDetected();
+        return isEc2Host(() -> doesEc2MetadataExist() || isSysVendorAws() || isAwsOsDetected());
+    }
+
+    @VisibleForTesting
+    static boolean isEc2Host(BooleanSupplier detector) {
+        if (ec2HostDetected) {
+            return true;
+        }
+        boolean result = detector.getAsBoolean();
+        if (result) {
+            ec2HostDetected = true;
+        }
+        return result;
+    }
+
+    @VisibleForTesting
+    static void resetIsEc2HostCache() {
+        ec2HostDetected = false;
     }
 
     protected static boolean doesEc2MetadataExist() {
